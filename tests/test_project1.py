@@ -119,7 +119,25 @@ class TestProject1EventHandler(unittest.TestCase):
         simulator =  project1.SimulationEvents(path)
         events_list = [('ALERT', '1', 'none', 'Trouble', 0),('CANCEL', '1', 'none', 'Trouble', 2200),('ALERT', '3', 'none', 'Fun', 9999)]
         self.assertEqual(simulator.events_list, events_list)
-
+    def test_simulation_events_works_for_wrong_file_path(self):
+        path = Path('wrongpath')
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            simulator =  project1.SimulationEvents(path)
+        self.assertEqual(output.getvalue(), 'FILE NOT FOUND\n')
+    def test_simulation_works_for_alert_event(self):
+        path = Path(self.test_directory+'/'+'sample.txt')
+        simulator =  project1.SimulationEvents(path)
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            simulator.simulation()
+        self.assertEqual(output.getvalue(), '@0: #1 SENT ALERT TO #2: Trouble\n')
+    def test_simulation_works_for_sent_alert_event(self):
+        path = Path(self.test_directory+'/'+'sample.txt')
+        simulator =  project1.SimulationEvents(path)
+        with contextlib.redirect_stdout(io.StringIO()) as dont_print:
+            simulator.simulation()
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            simulator.simulation()
+        self.assertEqual(output.getvalue(), '@750: #2 RECEIVED ALERT FROM #1: Trouble\n')
 
 
 
