@@ -37,7 +37,7 @@ class SimulationEvents:
         return devices
 
     def simulation(self) -> None:
-        self.events_list = sorted(self.events_list, key = lambda Event : event[4])
+        self.events_list = sorted(self.events_list, key = lambda Event : Event[4])
         current_event = self.events_list[0]
         self.current_time = self.events_list[0][4]
         if current_event[0] == "ALERT":
@@ -70,7 +70,7 @@ class SimulationEvents:
                                                                               self.current_time)
             for event in list_of_propagations:
                 self.events_list.append(event)
-        self.events_list = sorted(self.events_list, key = lambda Event: event[4])
+        self.events_list = sorted(self.events_list, key = lambda Event: Event[4])
         self.events_list.remove(self.events_list[0])
         self.print_event()
     def print_event(self):
