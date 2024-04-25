@@ -139,5 +139,68 @@ class TestProject1EventHandler(unittest.TestCase):
             simulator.simulation()
         self.assertEqual(output.getvalue(), '@750: #2 RECEIVED ALERT FROM #1: Trouble\n')
 
+    def test_simulation_works_for_received_alert_event(self):
+        path = Path(self.test_directory+'/'+'sample.txt')
+        simulator =  project1.SimulationEvents(path)
+        with contextlib.redirect_stdout(io.StringIO()) as dont_print:
+            for i in range(2):
+                simulator.simulation()
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            simulator.simulation()
+        self.assertEqual(output.getvalue(), '@750: #2 SENT ALERT TO #3: Trouble\n')
+    def test_simulation_works_for_cancel_event(self):
+        path = Path(self.test_directory+'/'+'sample.txt')
+        simulator =  project1.SimulationEvents(path)
+        with contextlib.redirect_stdout(io.StringIO()) as dont_print:
+            for i in range(6):
+                simulator.simulation()
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            simulator.simulation()
+        self.assertEqual(output.getvalue(), '@2200: #1 SENT CANCELLATION TO #2: Trouble\n')
+
+    def test_simulation_works_for_sent_cancel_event(self):
+        path = Path(self.test_directory+'/'+'sample.txt')
+        simulator =  project1.SimulationEvents(path)
+        with contextlib.redirect_stdout(io.StringIO()) as dont_print:
+            for i in range(9):
+               simulator.simulation()
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            simulator.simulation()
+        self.assertEqual(output.getvalue(), '@2950: #2 RECEIVED CANCELLATION FROM #1: Trouble\n')
+    def test_simulation_works_for_received_cancel_event(self):
+        path = Path(self.test_directory+'/'+'sample.txt')
+        simulator =  project1.SimulationEvents(path)
+        with contextlib.redirect_stdout(io.StringIO()) as dont_print:
+            for i in range(10):
+                simulator.simulation()
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            simulator.simulation()
+        self.assertEqual(output.getvalue(), '@2950: #2 SENT CANCELLATION TO #3: Trouble\n')
+    def test_simulation_works_for_after_received_cancel_event(self):
+        path = Path(self.test_directory+'/'+'sample.txt')
+        simulator =  project1.SimulationEvents(path)
+        with contextlib.redirect_stdout(io.StringIO()) as dont_print:
+            for i in range(12):
+                simulator.simulation()
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            simulator.simulation()
+        self.assertEqual(output.getvalue(), '@4200: #3 RECEIVED CANCELLATION FROM #2: Trouble\n')
+    def test_simulation_works_for_event_after_time(self):
+        path = Path(self.test_directory+'/'+'sample.txt')
+        simulator =  project1.SimulationEvents(path)
+        with contextlib.redirect_stdout(io.StringIO()) as dont_print:
+            for i in range(18):
+                simulator.simulation()
+        self.assertEqual(simulator.events_list, [('ALERT', '3', 'none', 'Fun', 9999)])
+    def test_simulation_works_for_no_events(self):
+        path = Path(self.test_directory+'/'+'sample.txt')
+        simulator =  project1.SimulationEvents(path)
+        simulator.events_list = []
+        self.assertEqual(simulator.print_event(), None)
+
+    def test_path_of_input_file_is_returned(self):
+        project1.input = lambda: Path(self.test_directory+'/'+'sample.txt')
+        output = project1._read_input_file_path()
+        assert output == Path(Path(self.test_directory+'/'+'sample.txt'))
 
 
