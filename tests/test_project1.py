@@ -202,5 +202,3 @@ class TestProject1EventHandler(unittest.TestCase):
         project1.input = lambda: Path(self.test_directory+'/'+'sample.txt')
         output = project1._read_input_file_path()
         assert output == Path(Path(self.test_directory+'/'+'sample.txt'))
-
-
