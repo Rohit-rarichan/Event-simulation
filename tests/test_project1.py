@@ -2,6 +2,7 @@ import unittest
 import file_reader
 import alerts
 import project1
+import shutil
 import contextlib
 import io
 from pathlib import Path
@@ -86,3 +87,39 @@ class TestProject1Alerts(unittest.TestCase):
         device.pending_cancels.append('Hello')
         device.sent_alert("Trouble", 400)
         self.assertEqual(device.cancellations_alerts, ['Hello'])
+
+class TestProject1EventHandler(unittest.TestCase):
+    def setUp(self):
+        self.test_directory = tempfile.mkdtemp()
+        file = open(path.join(self.test_directory, 'sample.txt'), 'w')
+        file.write('#This is a sample file\n')
+        file.write('\n')
+        file.write('LENGTH 9999\n')
+        lines = ['DEVICE 1\n', 'DEVICE 2\n', 'DEVICE 3\n', 'DEVICE 4\n']
+        file.writelines(lines)
+        lines = ['PROPAGATE 1 2 750\n', 'PROPAGATE 2 3 1250\n', 'PROPAGATE 3 4 500\n', 'PROPAGATE 4 1 1000\n']
+        file.writelines(lines)
+        lines = ['ALERT 1 Trouble 0\n', 'CANCEL 1 Trouble 2200\n', 'ALERT 3 Fun 9999\n']
+        file.writelines(lines)
+        file.close()
+    def tearDown(self):
+        shutil.rmtree(self.test_directory)
+    def test_simulation_events_initialized_devices(self):
+        path = Path(self.test_directory+'/'+'sample.txt')
+        simulator =  project1.SimulationEvents(path)
+        device_ids = ['1','2','3','4']
+        self.assertEqual(simulator.device_ids, device_ids)
+    def test_simulation_events_initialized_sim_length(self):
+        path = Path(self.test_directory+'/'+'sample.txt')
+        simulator =  project1.SimulationEvents(path)
+        sim_length = 9999
+        self.assertEqual(simulator.simulation_length, sim_length)
+    def test_simulation_events_initialized_events_list(self):
+        path = Path(self.test_directory+'/'+'sample.txt')
+        simulator =  project1.SimulationEvents(path)
+        events_list = [('ALERT', '1', 'none', 'Trouble', 0),('CANCEL', '1', 'none', 'Trouble', 2200),('ALERT', '3', 'none', 'Fun', 9999)]
+        self.assertEqual(simulator.events_list, events_list)
+
+
+
+
