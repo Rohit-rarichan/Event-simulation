@@ -35,19 +35,54 @@ class TestProject1Sorting(unittest.TestCase):
         self.assertEqual(sorted_list,test_list)
 
 class TestProject1Alerts(unittest.TestCase):
-    def test_device_initialization(self):
+    def test_propagation_initialization(self):
         device = alerts.Propagation('1', {2: 750}, {4:1000})
         self.assertEqual(device.device_id, '1')
-    def test_device_sent_alert_creates_event(self):
+    def test_propagation_sent_alert_creates_event(self):
         device = alerts.Propagation('1', {2: 750}, {4: 1000})
         test_events_list = [('SENT ALERT', '1', 2, 'Trouble', 0)]
         self.assertEqual(device.sent_alert("Trouble", 0), test_events_list)
-    def test_device_sent_alert_does_not_create_event_if_canceled(self):
+    def test_propagation_sent_alert_does_not_create_event_if_canceled(self):
         device = alerts.Propagation('1', {2: 750}, {4: 1000})
         device.cancellations_alerts = [('Trouble')]
         test_events_list = []
         self.assertEqual(device.sent_alert("Trouble", 0), test_events_list)
-    def test_device_receive_alert_creates_event(self):
+    def test_propagation_receive_alert_creates_event(self):
         device = alerts.Propagation('2', {3: 1250}, {4: 750})
         test_event = ("RECEIVED ALERT", 4, '2', 'Trouble', 750)
         self.assertEqual(device.receive_alert(4,0,"Trouble"), test_event)
+
+    def test_propagation_sent_cancellations_does_not_create_event_if_canceled(self):
+        device = alerts.Propagation('1', {2: 750}, {4: 1000})
+        device.cancellations_alerts = [('Trouble')]
+        test_events_list = []
+        self.assertEqual(device.sent_cancellation("Trouble", 0), test_events_list)
+    def test_propagation_sent_cancellations_creates_event(self):
+        device = alerts.Propagation('1', {2: 750}, {4: 1000})
+        device.cancel_alerts = [('Random')]
+        test_events_list = [('SENT CANCELLATION', '1', 2, 'Trouble', 0)]
+        self.assertEqual(device.sent_cancellation("Trouble", 0), test_events_list)
+    def test_propagation_receive_cancellations_creates_event(self):
+        device = alerts.Propagation('2', {3: 1250}, {1: 750})
+        test_event = ("RECEIVED CANCELLATION", 1, '2', 'Trouble', 750)
+        self.assertEqual(device.receive_cancellation(1, 0, "Trouble"), test_event)
+
+    def test_propagation_receive_cancellation_adds_pending_cancels(self):
+        device = alerts.Propagation('2', {3: 1250}, {1: 750})
+        test_event = ("RECEIVED CANCELLATION", 1, '2', 'Trouble', 750)
+        device.pending_cancels.append('Hello')
+        device.receive_cancellation(1, 200, "Trouble")
+        self.assertEqual(device.cancellations_alerts, ['Hello'])
+
+    def test_propagation_sent_cancellations_adds_pending_cancels(self):
+        device = alerts.Propagation('1', {2: 1750}, {3: 1000})
+        device.cancellations_alerts = [('Random')]
+        device.pending_cancels.append('Hello')
+        device.sent_cancellation("Trouble", 200)
+        self.assertEqual(device.cancellations_alerts, ['Random', 'Hello'])
+
+    def test_propagation_sent_alert_adds_pending_cancels(self):
+        device = alerts.Propagation('1', {3: 1750}, {4: 100})
+        device.pending_cancels.append('Hello')
+        device.sent_alert("Trouble", 400)
+        self.assertEqual(device.cancellations_alerts, ['Hello'])

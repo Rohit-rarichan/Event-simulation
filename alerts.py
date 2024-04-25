@@ -43,7 +43,7 @@ class Propagation:
                 self.pending_cancels.append(message)
         return events_list
 
-    def receive_cancellation(self, init_device: str, sim_time: int, msg: str ):
+    def receive_cancellation(self, init_device: int, sim_time: int, msg: str ):
         if sim_time > self.cancel_time:
             for cancel in self.pending_cancels:
                 self.cancellations_alerts.append(cancel)
